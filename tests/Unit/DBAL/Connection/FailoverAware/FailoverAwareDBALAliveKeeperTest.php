@@ -7,12 +7,14 @@ namespace PixelFederation\DoctrineResettableEmBundle\Tests\Unit\DBAL\Connection\
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Result;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\FailoverAware\ConnectionType;
 use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\FailoverAware\FailoverAwareDBALAliveKeeper;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 
+#[CoversClass(FailoverAwareDBALAliveKeeper::class)]
 final class FailoverAwareDBALAliveKeeperTest extends TestCase
 {
     public function testKeepAliveWriterWithoutReconnect(): void

@@ -6,8 +6,17 @@ namespace PixelFederation\DoctrineResettableEmBundle\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\FailoverAware\FailoverAwareDBALAliveKeeper;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\CompilerPass\AliveKeeperPass;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\Configuration;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\PixelFederationDoctrineResettableEmExtension;
 use PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\FailoverAwareTest\ConnectionMock;
 
+#[CoversClass(PixelFederationDoctrineResettableEmExtension::class)]
+#[CoversClass(Configuration::class)]
+#[CoversClass(AliveKeeperPass::class)]
+#[CoversClass(FailoverAwareDBALAliveKeeper::class)]
 final class FailoverAwareTest extends TestCase
 {
     public function testFailoverAliveKeeperOnRequestStartIsNotActivatedIfConnectionIsNotOpen(): void

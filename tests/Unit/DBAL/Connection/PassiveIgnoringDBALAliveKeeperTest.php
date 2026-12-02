@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace PixelFederation\DoctrineResettableEmBundle\Tests\Unit\DBAL\Connection;
 
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\DBALAliveKeeper;
 use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\PassiveIgnoringDBALAliveKeeper;
 use PixelFederation\DoctrineResettableEmBundle\Tests\Unit\Helper\ProxyConnectionMock;
 use Symfony\Component\VarExporter\LazyObjectInterface;
 
+#[CoversClass(PassiveIgnoringDBALAliveKeeper::class)]
 final class PassiveIgnoringDBALAliveKeeperTest extends TestCase
 {
     public function testKeepAliveWithoutInitialisedConnectionProxyDoesNotDoAnything(): void

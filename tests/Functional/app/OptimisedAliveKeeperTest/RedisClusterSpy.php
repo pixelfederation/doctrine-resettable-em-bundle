@@ -19,7 +19,15 @@ class RedisClusterSpy extends RedisCluster
     private int $pingCount = 0;
 
     /**
-     * @inheritDoc
+     * @var array<mixed>
+     */
+    private array $lastConstructorArguments = [];
+
+    /**
+     * The signature mirrors RedisCluster::__construct(), func_get_args() records the passed arguments.
+     *
+     * @param array<string>|null $seeds
+     * @param array<mixed>|null $context
      */
     public function __construct(
         ?string $name,
@@ -32,8 +40,15 @@ class RedisClusterSpy extends RedisCluster
         ?array $context = null,
     ) {
         $this->constructorCalls++;
+        $this->lastConstructorArguments = func_get_args();
+    }
 
-//        parent::__construct($name, $seeds, $timeout, $readTimeout, $persistent, $auth, $context);
+    /**
+     * @return array<mixed>
+     */
+    public function getLastConstructorArguments(): array
+    {
+        return $this->lastConstructorArguments;
     }
 
     public function getConstructorCalls(): int
@@ -41,6 +56,9 @@ class RedisClusterSpy extends RedisCluster
         return $this->constructorCalls;
     }
 
+    /**
+     * @param array<mixed>|string $key_or_address
+     */
     #[Override]
     // phpcs:ignore Squiz.NamingConventions.ValidVariableName.NotCamelCaps
     public function ping(array|string $key_or_address, ?string $message = null): mixed

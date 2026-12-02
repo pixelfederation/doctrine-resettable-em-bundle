@@ -1,0 +1,9 @@
+parameters:
+  paths:
+    - src
+    - tests
+  excludePaths:
+    # cache and logs of the functional test kernel
+    - tests/var (?)
+  treatPhpDocTypesAsCertain: false
+  level: max

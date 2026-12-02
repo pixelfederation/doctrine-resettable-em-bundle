@@ -11,11 +11,11 @@ use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\DBALAliveKeeper;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 
-final class FailoverAwareDBALAliveKeeper implements DBALAliveKeeper
+final readonly class FailoverAwareDBALAliveKeeper implements DBALAliveKeeper
 {
     public function __construct(
-        private readonly LoggerInterface $logger,
-        private readonly ConnectionType $connectionType = ConnectionType::WRITER,
+        private LoggerInterface $logger,
+        private ConnectionType $connectionType = ConnectionType::WRITER,
     ) {
     }
 

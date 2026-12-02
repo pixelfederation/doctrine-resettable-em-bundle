@@ -1,0 +1,26 @@
+# Path-based git attributes
+# https://www.kernel.org/pub/software/scm/git/docs/gitattributes.html
+
+*                           text=auto eol=lf
+*.php                       diff=php
+
+/.claude                    export-ignore
+/.editorconfig              export-ignore
+/.env*                      export-ignore
+/.git*                      export-ignore
+/.php-cs-fixer.dist.php     export-ignore
+/AGENTS.md                  export-ignore
+/bin                        export-ignore
+/CLAUDE.md                  export-ignore
+/compose*.yaml              export-ignore
+/compose*.yml               export-ignore
+/docker                     export-ignore
+/docker-compose*.yaml       export-ignore
+/docker-compose*.yml        export-ignore
+/grumphp.yaml               export-ignore
+/phpcs.dist.xml             export-ignore
+/phpstan.dist.neon          export-ignore
+/phpunit.dist.xml           export-ignore
+/psalm.dist.xml             export-ignore
+/symfony.lock               export-ignore
+/tests                      export-ignore

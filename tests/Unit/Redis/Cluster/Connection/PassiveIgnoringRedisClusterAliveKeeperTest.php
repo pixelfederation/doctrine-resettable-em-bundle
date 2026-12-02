@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace PixelFederation\DoctrineResettableEmBundle\Tests\Unit\Redis\Cluster\Connection;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PixelFederation\DoctrineResettableEmBundle\Redis\Cluster\Connection\PassiveIgnoringRedisClusterAliveKeeper;
 use PixelFederation\DoctrineResettableEmBundle\Redis\Cluster\Connection\RedisClusterAliveKeeper;
 
+#[CoversClass(PassiveIgnoringRedisClusterAliveKeeper::class)]
 final class PassiveIgnoringRedisClusterAliveKeeperTest extends TestCase
 {
     public function testKeepAliveWithoutInitialisedConnectionProxyDoesNotDoAnything(): void

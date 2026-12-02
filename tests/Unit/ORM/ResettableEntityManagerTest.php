@@ -9,10 +9,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Repository\RepositoryFactory;
 use Doctrine\Persistence\ManagerRegistry as RegistryInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PixelFederation\DoctrineResettableEmBundle\ORM\ResettableEntityManager;
 use PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\HttpRequestLifecycleTest\Entity\TestEntity;
 
+#[CoversClass(ResettableEntityManager::class)]
 final class ResettableEntityManagerTest extends TestCase
 {
     public function testGetRepository(): void

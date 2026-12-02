@@ -18,8 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php-version: [ '8.4', '8.5' ]
-        symfony-version: [ '7.4.*', '8.0.*', '8.1.*' ]
+        php-version: [ '8.5', '8.6' ]
+        # every supported Symfony minor, extra.symfony.require in composer.json stays at the lowest one
+        symfony-version: [ '8.1.*', '8.2.*' ]
 
     name: "PHP: ${{ matrix.php-version }}, Symfony: ${{ matrix.symfony-version }}"
 
@@ -36,16 +37,13 @@ jobs:
       - name: Check PHP Version
         run: docker exec ${{ env.php-container }} php -v
 
-      - name: Validate composer.json and composer.lock
+      - name: Validate composer.json
         run: docker exec ${{ env.php-container }} composer validate --strict
 
-      - name: Symfony version
-        run: docker exec ${{ env.php-container }} composer config extra.symfony.require ${{ matrix.symfony-version }}
-
       - name: Composer update
-        run: docker exec ${{ env.php-container }} composer update --prefer-dist --no-interaction
+        run: docker exec -e SYMFONY_REQUIRE='${{ matrix.symfony-version }}' ${{ env.php-container }} composer update --prefer-dist --no-interaction
 
-      - name: Run static analysis (GrumPHP)
+      - name: Run QA (GrumPHP)
         run: docker exec ${{ env.php-container }} vendor/bin/grumphp run --testsuite=php${{ matrix.php-version }}
 
       - name: Stop containers

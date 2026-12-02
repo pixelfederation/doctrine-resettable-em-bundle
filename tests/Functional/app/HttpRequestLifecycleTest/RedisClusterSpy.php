@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\HttpRequestLifecycleTest;
 
-use Closure;
 use Override;
 use RedisCluster;
 use RedisClusterException;
@@ -34,7 +33,10 @@ class RedisClusterSpy extends RedisCluster implements LazyObjectInterface
     private bool $initialized = true;
 
     /**
-     * @inheritDoc
+     * The signature mirrors RedisCluster::__construct(), func_get_args() records the passed arguments.
+     *
+     * @param array<string>|null $seeds
+     * @param array<mixed>|null $context
      */
     public function __construct(
         ?string $name,
@@ -49,12 +51,13 @@ class RedisClusterSpy extends RedisCluster implements LazyObjectInterface
         $this->constructorCalls++;
 
         if ($this->constructorCalls === 1) {
-            $this->constructorParametersFirst = [$name, $seeds, $timeout, $readTimeout];
-        } elseif ($this->constructorCalls > 1) {
-            $this->wasConstructorCalled = true;
-            $this->constructorParametersSecond = [$name, $seeds, $timeout, $readTimeout];
+            $this->constructorParametersFirst = func_get_args();
+
+            return;
         }
-//        parent::__construct($name, $seeds, $timeout, $readTimeout, $persistent, $auth, $context);
+
+        $this->wasConstructorCalled = true;
+        $this->constructorParametersSecond = func_get_args();
     }
 
     public function wasConstructorCalled(): bool
@@ -78,6 +81,9 @@ class RedisClusterSpy extends RedisCluster implements LazyObjectInterface
         return $this->constructorParametersSecond;
     }
 
+    /**
+     * @param array<mixed>|string $key_or_address
+     */
     #[Override]
     public function ping(
         array|string $key_or_address,
@@ -86,33 +92,9 @@ class RedisClusterSpy extends RedisCluster implements LazyObjectInterface
         throw new RedisClusterException('Test exception');
     }
 
-    public function setProxyInitializer(?Closure $initializer = null): void
-    {
-    }
-
-    public function getProxyInitializer(): ?Closure
-    {
-        return null;
-    }
-
-    public function initializeProxy(): bool
-    {
-        return true;
-    }
-
-    public function isProxyInitialized(): bool
-    {
-        return $this->initialized;
-    }
-
     public function setIsProxyInitialized(bool $initialised = true): void
     {
         $this->initialized = $initialised;
-    }
-
-    public function getWrappedValueHolderValue(): ?object
-    {
-        return null;
     }
 
     public function isLazyObjectInitialized(bool $partial = false): bool

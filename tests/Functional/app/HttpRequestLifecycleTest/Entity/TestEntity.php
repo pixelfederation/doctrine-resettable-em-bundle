@@ -18,5 +18,5 @@ class TestEntity
     #[ORM\Id]
     #[ORM\Column(type: Types::INTEGER)]
     #[ORM\GeneratedValue]
-    private int $id;
+    private int $id; // @phpstan-ignore property.unused (Doctrine sets the generated ID)
 }

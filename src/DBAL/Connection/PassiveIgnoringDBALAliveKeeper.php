@@ -8,10 +8,10 @@ use Doctrine\DBAL\Connection;
 use Override;
 use Symfony\Component\VarExporter\LazyObjectInterface;
 
-final class PassiveIgnoringDBALAliveKeeper implements DBALAliveKeeper
+final readonly class PassiveIgnoringDBALAliveKeeper implements DBALAliveKeeper
 {
     public function __construct(
-        private readonly DBALAliveKeeper $decorated,
+        private DBALAliveKeeper $decorated,
     ) {
     }
 

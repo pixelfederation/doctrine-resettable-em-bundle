@@ -21,8 +21,7 @@ final class ConnectionMock extends Connection
         $types = [],
         ?QueryCacheProfile $qcp = null,
     ): Result {
-        $args = func_get_args();
-        $this->query = $args[0];
+        $this->query = $sql;
 
         return new class extends Result {
             public function __construct()
@@ -34,7 +33,10 @@ final class ConnectionMock extends Connection
                 return '1';
             }
 
-            public function fetchNumeric(): array|false
+            /**
+             * @return list<int>
+             */
+            public function fetchNumeric(): array
             {
                 return [1];
             }

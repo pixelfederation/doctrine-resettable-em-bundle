@@ -6,13 +6,22 @@ namespace PixelFederation\DoctrineResettableEmBundle\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\OptimizedDBALAliveKeeper;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\CompilerPass\AliveKeeperPass;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\Configuration;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\PixelFederationDoctrineResettableEmExtension;
 use PixelFederation\DoctrineResettableEmBundle\Redis\Cluster\Connection\OptimizedRedisClusterAliveKeeper;
 use PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\OptimisedAliveKeeperTest\ConnectionMock;
 use PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\OptimisedAliveKeeperTest\RedisClusterSpy;
 use RedisCluster;
 use ReflectionClass;
 
+#[CoversClass(PixelFederationDoctrineResettableEmExtension::class)]
+#[CoversClass(Configuration::class)]
+#[CoversClass(AliveKeeperPass::class)]
+#[CoversClass(OptimizedDBALAliveKeeper::class)]
+#[CoversClass(OptimizedRedisClusterAliveKeeper::class)]
 final class OptimisedAliveKeeperTest extends TestCase
 {
     public function testPingIntervalInjectionFromConfiguration(): void

@@ -11,12 +11,15 @@ use PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\HttpRequestL
 use PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\HttpRequestLifecycleTest\Entity\TestEntity2;
 use Symfony\Component\HttpFoundation\Response;
 
-final class TestController
+final readonly class TestController
 {
-    private readonly EntityRepository $repository;
+    /**
+     * @var EntityRepository<TestEntity2>
+     */
+    private EntityRepository $repository;
 
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
+        private EntityManagerInterface $entityManager,
     ) {
         $this->repository = $entityManager->getRepository(TestEntity2::class);
     }

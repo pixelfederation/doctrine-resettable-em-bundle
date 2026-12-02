@@ -14,8 +14,6 @@ doctrine:
         logging: true
   orm:
     default_entity_manager: default
-    controller_resolver:
-      auto_mapping: false
     entity_managers:
       default:
         connection: default
@@ -26,7 +24,6 @@ doctrine:
             type: attribute
             dir: '%kernel.project_dir%/HttpRequestLifecycleTest/Entity'
             prefix: 'PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\HttpRequestLifecycleTest\Entity'
-            alias: Entity
       excluded:
         connection: excluded
         mappings:
@@ -35,4 +32,3 @@ doctrine:
             type: attribute
             dir: '%kernel.project_dir%/HttpRequestLifecycleTest/ExcludedEntity'
             prefix: 'PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\HttpRequestLifecycleTest\ExcludedEntity'
-            alias: Entity
