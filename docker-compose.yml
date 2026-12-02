@@ -1,34 +1,42 @@
 x-php-common: &php_common
   volumes:
-    - .gitconfig:/root/.gitconfig
     - .:/srv/www:delegated
   environment:
     COMPOSER_MEMORY_LIMIT: -1
-    XDEBUG_CONFIG: idekey=PHPSTORM
 
 x-php-build: &php_build
   context: ./
   dockerfile: ./docker/php/Dockerfile
 
+# UID/GID of the www-data user in the image, set them to the host user's (`id -u`/`id -g`),
+# e.g. in .env (see .env.dist); bin/grumphp_hooks/exec detects them automatically
+x-php-build-args: &php_build_args
+  USER_ID: ${USER_ID:-1000}
+  USER_GROUP_ID: ${USER_GROUP_ID:-1000}
+
 services:
   # PHP
-  doctrine-resettable-em-bundle-php84:
-    container_name: doctrine-resettable-em-bundle-php84
-    <<: *php_common
-    build:
-      <<: *php_build
-      args:
-        PHP_VERSION: 8.4
-
   doctrine-resettable-em-bundle-php85:
     container_name: doctrine-resettable-em-bundle-php85
     <<: *php_common
     build:
       <<: *php_build
       args:
+        <<: *php_build_args
         PHP_VERSION: 8.5
+
+  doctrine-resettable-em-bundle-php86:
+    container_name: doctrine-resettable-em-bundle-php86
+    <<: *php_common
+    build:
+      <<: *php_build
+      args:
+        <<: *php_build_args
+        PHP_VERSION: 8.6
+        # phpredis 6.3.0 doesn't compile on PHP 8.6 yet, so use a pinned develop commit until a release supports it
+        PHPREDIS_VERSION: dev-develop#4f3bdbde704dbc59e9105bfeadf2789d0c89ac69
 
   doctrine-resettable-em-bundle-php-min:
     extends:
-      service: doctrine-resettable-em-bundle-php84
+      service: doctrine-resettable-em-bundle-php85
     container_name: doctrine-resettable-em-bundle-php-min

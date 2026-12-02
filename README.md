@@ -14,7 +14,7 @@ After each request the entity manager gets cleared or reset, if an exception occ
 Also, another feature is that on each request start the entity manager connection gets pinged, so the connection
 won't get closed after some period of time.
 
-## Instalation
+## Installation
 
 `composer require pixelfederation/doctrine-resettable-em-bundle`
 
@@ -72,3 +72,49 @@ pixel_federation_doctrine_resettable_em:
 ```
 
 To enable ping on entity managers during message queue consuming, you can add `doctrine_ping_connection` middleware: https://symfony.com/doc/current/messenger.html#middleware-for-doctrine
+
+## Development
+
+All tooling runs in Docker (`USER_ID=$(id -u) USER_GROUP_ID=$(id -g) docker compose up -d --build`, so `www-data` in the image
+has your UID/GID, or set them in `.env`, see `.env.dist`), always as `www-data`, e.g.
+`docker exec -u www-data doctrine-resettable-em-bundle-php85 vendor/bin/grumphp run --testsuite=php8.5`.
+
+`composer.json` must always set `extra.symfony.require` to the **lowest** supported Symfony version (currently `8.1.*`),
+so the committed dev setup and QA run against the minimum supported Symfony. Also test newer supported versions,
+e.g. `docker exec -u www-data -e SYMFONY_REQUIRE='8.2.*' doctrine-resettable-em-bundle-php85 composer update 'symfony/*' -W`,
+then run the QA suite.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## Migration guides
+
+### Migration from v11 to v12
+
+- rm support for php 8.4, the bundle requires php 8.5
+- rm support for symfony 7.4 and 8.0, the bundle requires symfony 8.1 or newer
+- add support for php 8.6
+- add support for symfony 8.2
+- no changes in the bundle configuration or public API
+
+### Migration from v10 to v11
+
+- rm support for php 8.3
+- rm support for symfony 7.3
+- add support for symfony 7.4 and 8.0
+- require doctrine bundle 3.2+ and doctrine orm 3.6+
+- `symfony/proxy-manager-bridge` is no longer required, lazy connections are detected via Symfony's `LazyObjectInterface`
+
+### Migration from v9 to v10
+
+- rm support for php 8.2 and symfony lower than 7.3
+- change usages of `PixelFederation\DoctrineResettableEmBundle\DependencyInjection\Parameters` and the constants of
+  `PixelFederation\DoctrineResettableEmBundle\DependencyInjection\CompilerPass\AliveKeeperPass` to
+  `PixelFederation\DoctrineResettableEmBundle\DependencyInjection\PixelFederationDoctrineResettableEmExtension`
+- `PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\FailoverAware\ConnectionType` is an enum now
+
+### Migration from v5 to v6
+
+- change all usages of `PixelFederation\DoctrineResettableEmBundle\RequestCycle\InitializerInterface` to
+  `PixelFederation\DoctrineResettableEmBundle\RequestCycle\Initializer`

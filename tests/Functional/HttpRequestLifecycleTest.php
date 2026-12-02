@@ -7,14 +7,25 @@ namespace PixelFederation\DoctrineResettableEmBundle\Tests\Functional;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\CompilerPass\AliveKeeperPass;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\CompilerPass\EntityManagerDecoratorPass;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\Configuration;
+use PixelFederation\DoctrineResettableEmBundle\DependencyInjection\PixelFederationDoctrineResettableEmExtension;
 use PixelFederation\DoctrineResettableEmBundle\ORM\ResettableEntityManager;
+use PixelFederation\DoctrineResettableEmBundle\RequestCycle\Initializers;
 use PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\HttpRequestLifecycleTest\ConnectionMock;
 use PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\HttpRequestLifecycleTest\EntityManagerChecker;
 use PixelFederation\DoctrineResettableEmBundle\Tests\Functional\app\HttpRequestLifecycleTest\RedisClusterSpy;
 use RedisCluster;
 use ReflectionClass;
-use Symfony\Component\HttpKernel\Kernel;
 
+#[CoversClass(PixelFederationDoctrineResettableEmExtension::class)]
+#[CoversClass(Configuration::class)]
+#[CoversClass(AliveKeeperPass::class)]
+#[CoversClass(EntityManagerDecoratorPass::class)]
+#[CoversClass(ResettableEntityManager::class)]
+#[CoversClass(Initializers::class)]
 final class HttpRequestLifecycleTest extends TestCase
 {
     public function testDoNotPingConnectionsOnRequestStartIfConnectionIsNotOpen(): void
@@ -108,6 +119,7 @@ final class HttpRequestLifecycleTest extends TestCase
 
         $client = self::createClient();
         $checker = $client->getContainer()->get(EntityManagerChecker::class . '.default');
+        self::assertInstanceOf(EntityManagerChecker::class, $checker);
         $client->disableReboot();
         $client->request('GET', '/');
 
@@ -158,11 +170,6 @@ final class HttpRequestLifecycleTest extends TestCase
 
         self::assertSame(4, $checker->getNumberOfChecks());
         self::assertTrue($checker->wasEmptyOnLastCheck());
-        if (Kernel::VERSION_ID < 70400 || PHP_VERSION_ID < 80400) {
-            self::assertSame(0, $response->count()); // this means that there was an empty response
-
-            return;
-        }
         self::assertSame('<head></head><body></body>', $response->html());
     }
 
@@ -176,6 +183,7 @@ final class HttpRequestLifecycleTest extends TestCase
 
         $client = self::createClient();
         $checker = $client->getContainer()->get(EntityManagerChecker::class . '.excluded');
+        self::assertInstanceOf(EntityManagerChecker::class, $checker);
         $client->disableReboot();
         $client->request('GET', '/persist-excluded');
 
@@ -192,14 +200,6 @@ final class HttpRequestLifecycleTest extends TestCase
     protected static function getTestCase(): string
     {
         return 'HttpRequestLifecycleTest';
-    }
-
-    #[Override]
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-
-        self::deleteTmpDir();
     }
 
     private function setUpInternal(string $rootConfig = 'configs/config.yaml'): void

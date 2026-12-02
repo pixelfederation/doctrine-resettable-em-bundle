@@ -1,0 +1,168 @@
+parameters:
+  env(GRUMPHP_STOP_ON_FAILURE): 'false'
+
+grumphp:
+  ascii:
+    failed: vendor/pixelfederation/coding-standards/assets/grumphp/pixel-bad.txt
+    succeeded: vendor/pixelfederation/coding-standards/assets/grumphp/pixel-good.txt
+  git_hook_variables:
+    EXEC_GRUMPHP_COMMAND: 'bin/grumphp_hooks/exec'
+  parallel:
+    enabled: true
+    max_workers: 4
+  # true only in git hooks (bin/grumphp_hooks/exec), so `grumphp run` and CI report every failing task
+  stop_on_failure: '%env(bool:GRUMPHP_STOP_ON_FAILURE)%'
+  process_timeout: 1800
+  fixer:
+    enabled: false
+  environment:
+    variables:
+      PHP_CS_FIXER_IGNORE_ENV: 1
+  # CI has no composer.lock, so composer and composer_normalize are left out
+  testsuites:
+    php8.5:
+      tasks: &tasks
+        - jsonlint
+        - phpcs
+        - phpcsfixer
+        - phplint
+        - phpparser
+        - phpstan_extended
+        - phpunit
+        - phpversion
+        - psalm
+        - xmllint_extended
+        - yamllint
+    php8.6:
+      tasks: *tasks
+  # Priority = execution waves, HIGHER runs first:
+  #   100 = lint (fast): composer, json/xml/yaml, phpcs, php-cs-fixer, phplint, phpparser, phpversion
+  #    10 = static analysis (heavy): phpstan, psalm
+  #     1 = tests: phpunit
+  tasks:
+    composer:
+      metadata:
+        priority: 100
+    composer_normalize:
+      metadata:
+        priority: 100
+    # commit-msg hook only (skipped by `grumphp run`). GrumPHP's type pattern has no "!", so breaking-change types
+    # are listed as types of their own.
+    git_commit_message:
+      enforce_capitalized_subject: false
+      # git revert's default subject `Revert "..."` fails the type check, so reword it to `revert: ...`
+      type_scope_conventions:
+        types:
+          - build
+          - build!
+          - chore
+          - chore!
+          - ci
+          - ci!
+          - docs
+          - docs!
+          - feat
+          - feat!
+          - fix
+          - fix!
+          - perf
+          - perf!
+          - refactor
+          - refactor!
+          - revert
+          - revert!
+          - style
+          - style!
+          - test
+          - test!
+      max_body_width: 0
+      max_subject_width: 0
+    jsonlint:
+      metadata:
+        priority: 100
+      detect_key_conflicts: true
+    phpcs:
+      metadata:
+        priority: 100
+      standard: 'phpcs.dist.xml'
+      tab_width: 4
+      whitelist_patterns: [ ]
+      encoding: utf-8
+      ignore_patterns: [ ]
+      sniffs: [ ]
+      triggered_by: [ 'php' ]
+      show_sniffs_error_path: true
+    phpcsfixer:
+      metadata:
+        priority: 100
+      # without config, php-cs-fixer fails on commits with more than one PHP file
+      config: '.php-cs-fixer.dist.php'
+      config_contains_finder: true
+      verbose: false
+      diff: true
+      triggered_by: [ 'php' ]
+    phplint:
+      metadata:
+        priority: 100
+    phpparser:
+      metadata:
+        priority: 100
+      ignore_patterns: []
+      # the lowest supported PHP version
+      php_version: '8.5'
+      visitors:
+        declare_strict_types: ~
+        forbidden_class_method_calls:
+          blacklist:
+            - '$dumper->dump'
+        forbidden_function_calls:
+          blacklist:
+            - 'var_dump'
+            - 'dd'
+            - 'dump'
+        forbidden_static_method_calls:
+          blacklist:
+            - 'Dumper::dump'
+        never_use_else: ~
+        no_exit_statements: ~
+      triggered_by: [ 'php' ]
+    phpstan_extended:
+      metadata:
+        priority: 10
+      autoload_file: ~
+      triggered_by: [ 'php' ]
+      memory_limit: "-1"
+    phpunit:
+      metadata:
+        priority: 1
+    psalm:
+      metadata:
+        priority: 10
+      ignore_patterns:
+        - tests/
+      no_cache: true
+      report: ~
+      threads: 1
+      triggered_by: [ 'php' ]
+      show_info: true
+    phpversion:
+      metadata:
+        priority: 100
+      project: '8.5'
+    xmllint_extended:
+      metadata:
+        priority: 100
+      ignore_patterns: [ ]
+      load_from_net: true
+      x_include: true
+      dtd_validation: true
+      scheme_validation: true
+      triggered_by: [ 'xml' ]
+    yamllint:
+      metadata:
+        priority: 100
+      parse_constant: true
+      parse_custom_tags: true
+
+  extensions:
+    - PixelFederation\CodingStandards\GrumPHP\ExtensionLoader

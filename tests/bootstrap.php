@@ -7,6 +7,8 @@ use Symfony\Component\Filesystem\Filesystem;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-set_exception_handler([new ErrorHandler(), 'handleException']);
+// ensure a fresh cache when debug mode is disabled
+// https://symfony.com/doc/current/testing.html#set-up-your-test-environment
+new Filesystem()->remove(__DIR__ . '/var/cache/test');
 
-(new Filesystem())->remove(dirname(__DIR__) . '/tests/TestApplication/var/cache');
+set_exception_handler([new ErrorHandler(), 'handleException']);

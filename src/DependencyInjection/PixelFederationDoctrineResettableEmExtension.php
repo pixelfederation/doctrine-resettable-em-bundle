@@ -19,8 +19,8 @@ use Symfony\Component\HttpKernel\DependencyInjection\ConfigurableExtension;
  *         entity_managers: array<string>,
  *         connections: array{
  *             dbal: array<string>,
- *             redis_cluster: array<string>
- *         }
+ *             redis_cluster: array<string>,
+ *         },
  *     },
  *     redis_cluster_connections?: array<string, string>,
  *     ping_interval?: string|int|false,

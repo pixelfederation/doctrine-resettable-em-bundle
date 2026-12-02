@@ -7,10 +7,12 @@ namespace PixelFederation\DoctrineResettableEmBundle\Tests\Unit\DBAL\Connection;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\ConnectionLost;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\PingingDBALAliveKeeper;
 use ReflectionClass;
 
+#[CoversClass(PingingDBALAliveKeeper::class)]
 final class PingingDBALAliveKeeperTest extends TestCase
 {
     public function testKeepAliveWithoutReconnect(): void

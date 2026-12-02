@@ -9,12 +9,15 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Component\HttpFoundation\Response;
 
-final class ExcludedTestController
+final readonly class ExcludedTestController
 {
-    private readonly EntityRepository $repository;
+    /**
+     * @var EntityRepository<ExcludedEntity\ExcludedTestEntity2>
+     */
+    private EntityRepository $repository;
 
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
+        private EntityManagerInterface $entityManager,
     ) {
         $this->repository = $entityManager->getRepository(ExcludedEntity\ExcludedTestEntity2::class);
     }

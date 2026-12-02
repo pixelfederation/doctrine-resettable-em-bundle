@@ -21,4 +21,9 @@ class TestEntity2
         private int $id,
     ) {
     }
+
+    public function getId(): int
+    {
+        return $this->id;
+    }
 }

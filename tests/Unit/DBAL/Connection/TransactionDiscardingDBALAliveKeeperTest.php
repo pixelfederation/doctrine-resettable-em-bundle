@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PixelFederation\DoctrineResettableEmBundle\Tests\Unit\DBAL\Connection;
 
 use ArrayObject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\DBALAliveKeeper;
@@ -13,6 +14,7 @@ use PixelFederation\DoctrineResettableEmBundle\Tests\Unit\Helper\ProxyConnection
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(TransactionDiscardingDBALAliveKeeper::class)]
 final class TransactionDiscardingDBALAliveKeeperTest extends TestCase
 {
     private const string CONNECTION_NAME = 'default';

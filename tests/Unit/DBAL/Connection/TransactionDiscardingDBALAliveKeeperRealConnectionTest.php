@@ -7,6 +7,7 @@ namespace PixelFederation\DoctrineResettableEmBundle\Tests\Unit\DBAL\Connection;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PixelFederation\DoctrineResettableEmBundle\DBAL\Connection\DBALAliveKeeper;
@@ -17,6 +18,7 @@ use Psr\Log\NullLogger;
  * Runs the keeper against a real DBAL connection whose savepoints were dropped behind its back, the way MySQL
  * drops them when it rolls a deadlocked transaction back.
  */
+#[CoversClass(TransactionDiscardingDBALAliveKeeper::class)]
 final class TransactionDiscardingDBALAliveKeeperRealConnectionTest extends TestCase
 {
     /**

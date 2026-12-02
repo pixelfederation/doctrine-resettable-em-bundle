@@ -18,5 +18,5 @@ class ExcludedTestEntity
     #[ORM\Id]
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true])]
     #[ORM\GeneratedValue]
-    private int $id;
+    private int $id; // @phpstan-ignore property.unused (Doctrine sets the generated ID)
 }

@@ -1,0 +1,19 @@
+#!/bin/sh
+#
+# Runs a GrumPHP git hook command inside the doctrine-resettable-em-bundle-php-min container.
+# The hook pipes the staged diff into this script, so only docker compose exec may read stdin.
+#
+set -e
+
+# without /usr/local/bin, GUI git clients on macOS fail to find docker
+export PATH="/usr/local/bin:$PATH"
+
+# the host user's UID/GID for the image build (docker-compose.yml), unless set explicitly
+USER_ID="${USER_ID:-$(id -u)}"
+USER_GROUP_ID="${USER_GROUP_ID:-$(id -g)}"
+export USER_ID USER_GROUP_ID
+
+docker compose up -d --no-recreate doctrine-resettable-em-bundle-php-min </dev/null >&2
+
+# without GRUMPHP_STOP_ON_FAILURE, the hook runs every task wave even after a failing one
+exec docker compose exec -T -e GRUMPHP_STOP_ON_FAILURE=true -u www-data -w /srv/www doctrine-resettable-em-bundle-php-min "$@"

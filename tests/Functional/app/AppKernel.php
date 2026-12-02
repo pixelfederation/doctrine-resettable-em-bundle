@@ -9,6 +9,7 @@ use Override;
 use RuntimeException;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Symfony\Component\HttpKernel\Kernel;
 
 final class AppKernel extends Kernel
@@ -19,7 +20,6 @@ final class AppKernel extends Kernel
      * @throws InvalidArgumentException
      */
     public function __construct(
-        private readonly string $varDir,
         private readonly string $testCase,
         string $rootConfig,
         string $environment,
@@ -58,11 +58,14 @@ final class AppKernel extends Kernel
             throw new RuntimeException(sprintf('The bundles file "%s" does not exist.', $filename));
         }
 
+        /** @var array<class-string<BundleInterface>, array<string, bool>> $bundles */
         $bundles = include $filename;
         foreach ($bundles as $class => $environments) {
-            if (($environments[$this->environment] ?? $environments['all'] ?? false) === true) {
-                yield new $class();
+            if (!(($environments[$this->environment] ?? $environments['all'] ?? false) === true)) {
+                continue;
             }
+
+            yield new $class();
         }
     }
 
@@ -71,16 +74,26 @@ final class AppKernel extends Kernel
         return __DIR__;
     }
 
+    /**
+     * Each root config gets its own cache dir, so test cases with several root configs never share a container.
+     * tests/bootstrap.php removes tests/var/cache/test before every test run.
+     */
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/' . $this->varDir . '/' . $this->testCase . '/cache/' . $this->environment;
+        return sprintf(
+            '%s/var/cache/test/%s/%s/%s',
+            dirname(__DIR__, 2),
+            $this->testCase,
+            pathinfo($this->rootConfig, PATHINFO_FILENAME),
+            $this->environment,
+        );
     }
 
     #[Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/' . $this->varDir . '/' . $this->testCase . '/logs';
+        return dirname(__DIR__, 2) . '/var/log';
     }
 
     #[Override]
@@ -90,11 +103,12 @@ final class AppKernel extends Kernel
     }
 
     /**
-     * @inheritDoc
+     * @return array<string, mixed>
      */
     #[Override]
     protected function getKernelParameters(): array
     {
+        /** @var array<string, mixed> $parameters */
         $parameters = parent::getKernelParameters();
         $parameters['kernel.test_case'] = $this->testCase;
 
